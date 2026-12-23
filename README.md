@@ -220,5 +220,9 @@ Measured on 23 October 2026, from a workstation in Korea:
 
 ## Licence
 
-MIT, © 2026 Ebenworks Systems (Private) Limited. Imali AI is an Ebenworks product. The Sofia Sans font is under the
+MIT, © 2026 Ebenworks Systems (Private) Limited. Imali AI is part of the Ebenworks group. The Sofia Sans font is under the
 SIL Open Font License (`web/fonts/OFL-SofiaSans.txt`).
+
+## Contact
+
+Website: https://imaliai.co.za. Support: support@imaliai.co.za. Security reports: security@imaliai.co.za.
