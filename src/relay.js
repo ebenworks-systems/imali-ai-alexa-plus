@@ -6,10 +6,10 @@ export async function relayChat({ body, headers, env, fetchImpl = fetch }) {
   if (!body || !Array.isArray(body.messages)) return { status: 400, json: { error: "Expected messages" } };
   const own = Boolean(headers["x-llm-key"]);
   if (headers["x-llm-base-url"] && !own) return { status: 400, json: { error: "Give your own API key with your own model endpoint." } };
-  const base = String((own && headers["x-llm-base-url"]) || env.LLM_BASE_URL || "https://llm.ebenworks.co/v1").replace(/\/+$/, "");
+  const base = String((own && headers["x-llm-base-url"]) || env.LLM_BASE_URL || "").replace(/\/+$/, "");
   const key = own ? headers["x-llm-key"] : env.LLM_API_KEY;
   const model = (own && headers["x-llm-model"]) || env.LLM_MODEL || "sonnet";
-  if (!key) return { status: 503, json: { error: "No model key: set LLM_API_KEY, or add your own endpoint and key in the simulator's settings." } };
+  if (!key || !base) return { status: 503, json: { error: "No model endpoint: set LLM_BASE_URL and LLM_API_KEY, or add your own endpoint and key in the simulator's settings." } };
   const started = Date.now();
   const upstream = await fetchImpl(`${base}/chat/completions`, {
     method: "POST",
@@ -21,7 +21,7 @@ export async function relayChat({ body, headers, env, fetchImpl = fetch }) {
   const ms = Date.now() - started;
   if (!upstream.ok) return { status: 502, json: { error: upstream.status === 429 ? "The model is busy right now. Try again in a minute, or tap a suggestion." : `The model endpoint answered ${upstream.status}.` }, log: { status: upstream.status, ms } };
   const provider = upstream.headers.get("x-njere-provider") || "";
-  const via = /bedrock/i.test(provider) ? "Amazon Bedrock" : own ? "your endpoint" : /llm\.ebenworks\.co/.test(base) ? "Ebenworks model gateway" : "";
+  const via = /bedrock/i.test(provider) ? "Amazon Bedrock" : own ? "your endpoint" : "";
   return {
     status: 200,
     json: { message: data.choices?.[0]?.message ?? { role: "assistant", content: "" }, model: data.model || model, provider, via, ms },

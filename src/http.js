@@ -202,7 +202,7 @@ export function createApp({ store, env = process.env, log = (event, data) => con
         return send(res, 200, {
           mcpUrl: env.PUBLIC_MCP_URL || "/mcp",
           aws: env.AWS_MCP_URL ? { mcpUrl: env.AWS_MCP_URL, cognitoRegion: env.AWS_COGNITO_REGION || "us-east-1", cognitoClientId: env.AWS_COGNITO_CLIENT_ID || "" } : null,
-          model: { relay: Boolean(env.LLM_API_KEY), name: env.LLM_MODEL || "sonnet", base: env.LLM_API_KEY ? (env.LLM_BASE_URL || "https://llm.ebenworks.co/v1").replace(/\/v1\/?$/, "") : "" },
+          model: { relay: Boolean(env.LLM_API_KEY && env.LLM_BASE_URL), name: env.LLM_MODEL || "sonnet", base: env.LLM_API_KEY ? String(env.LLM_BASE_URL || "").replace(/\/v1\/?$/, "") : "" },
         });
       if (serveWeb && url.pathname === "/agent/chat" && req.method === "POST") return await handleAgent(req, res);
       if (serveWeb && req.method === "GET") return await handleStatic(req, res, url);
